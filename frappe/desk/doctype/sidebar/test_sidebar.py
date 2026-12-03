@@ -993,6 +993,29 @@ class TestCanonicalShell(IntegrationTestCase):
 
 		self.assertEqual(dict(index.workspace_owners()), {"Stock": "Stock", "Warehousing": "Stock"})
 
+	def test_explicit_workspace_links_win_when_sibling_shells_share_a_modules_workspaces(self):
+		workspaces = ["Dispatch Home", "Fleet Home", "Transport Overview"]
+		index = ShellIndex(
+			shell_payload(
+				{
+					"Dispatch": {
+						"module": "Transport",
+						"workspaces": workspaces,
+						"lists": [("Workspace", "Dispatch Home")],
+					},
+					"Fleet": {
+						"module": "Transport",
+						"workspaces": workspaces,
+						"lists": [("Workspace", "Fleet Home")],
+					},
+				}
+			)
+		)
+		self.assertEqual(
+			dict(index.workspace_owners()),
+			{"Dispatch Home": "Dispatch", "Fleet Home": "Fleet", "Transport Overview": "Dispatch"},
+		)
+
 
 class TestCanonicalShellOfASystemOrSharedPage(IntegrationTestCase):
 	"""A system page opens in no shell and a shared page in any. Only the first changes the map:
